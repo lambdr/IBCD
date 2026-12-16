@@ -11,7 +11,7 @@ from numpyro import infer
 from numpyro.infer import MCMC, NUTS
 
 from empirical_prior import (
-    scale_free_degree,
+    scale_free_degree, 
     solve_edge_weights_rowwise,
     load_R_and_SE_hat,
     empirical_bayes_em,

@@ -90,13 +90,13 @@ def empirical_bayes_em(w, se_hat, K=50, sigma0=0.001, sigma_min=0.01, sigma_max=
     @jax.jit
     def em_step(params):
         pi_0, pi_k = params
-        f_0 = norm.pdf(w, loc=0, scale=jnp.sqrt(sigma0**2 + se_hat**2))
-        f_k = norm.pdf(w[:, None], loc=0, scale=jnp.sqrt(sigma_k[None, :]**2 + se_hat[:, None]**2))
-        numerator_0 = pi_0 * f_0
-        numerator_k = pi_k * f_k
-        denominator = numerator_0 + numerator_k.sum(axis=1)
-        z_0 = numerator_0 / denominator
-        z_k = numerator_k / denominator[:, None]
+        log_f_0 = norm.logpdf(w, loc=0, scale=jnp.sqrt(sigma0**2 + se_hat**2))
+        log_f_k = norm.logpdf(w[:, None], loc=0, scale=jnp.sqrt(sigma_k[None, :]**2 + se_hat[:, None]**2))
+        log_num_0 = jnp.log(pi_0) + log_f_0
+        log_num_k = jnp.log(pi_k) + log_f_k
+        log_den = logsumexp(jnp.concatenate([log_num_0[:, None], log_num_k], axis=1), axis=1)
+        z_0 = jnp.exp(log_num_0 - log_den)
+        z_k = jnp.exp(log_num_k - log_den[:, None])
         n_0 = jnp.sum(z_0)
         n_k = jnp.sum(z_k, axis=0)
         pi_0_new = n_0 / (N + (alpha_er - 1) * K)

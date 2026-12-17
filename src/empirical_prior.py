@@ -2,6 +2,7 @@ import pandas as pd
 import numpy as np
 import jax.numpy as jnp
 from jax.scipy.stats import norm
+from jax.scipy.special import logsumexp
 import jax
 from tqdm import tqdm
 
